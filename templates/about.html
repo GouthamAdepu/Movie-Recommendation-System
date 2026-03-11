@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1 class="mb-3"><i class="fas fa-brain me-3 text-primary"></i>About This Project</h1>
+                <p class="lead text-muted">A Machine Learning-powered Bollywood Movie Recommendation System</p>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h3 class="mb-3"><i class="fas fa-project-diagram me-2 text-primary"></i>Project Overview</h3>
+                    <p class="mb-0">This Bollywood Movie Recommendation System is a comprehensive machine learning project that demonstrates various recommendation techniques. It's designed to help users discover new Hindi films based on their preferences, actor choices, and viewing history.</p>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h3 class="mb-4"><i class="fas fa-cogs me-2 text-success"></i>Recommendation Algorithms</h3>
+                    
+                    <div class="accordion" id="algorithmsAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#cf">
+                                    <i class="fas fa-users me-2"></i>Collaborative Filtering
+                                </button>
+                            </h2>
+                            <div id="cf" class="accordion-collapse collapse show" data-bs-parent="#algorithmsAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>How it works:</strong> Finds users with similar taste and recommends movies they liked.</p>
+                                    <ul>
+                                        <li><strong>User-Based CF:</strong> Identifies similar users and suggests their highly-rated movies</li>
+                                        <li><strong>Item-Based CF:</strong> Finds movies similar to what you've enjoyed</li>
+                                    </ul>
+                                    <p class="text-muted mb-0"><small>Uses cosine similarity and k-nearest neighbors algorithms.</small></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mf">
+                                    <i class="fas fa-th me-2"></i>Matrix Factorization (SVD)
+                                </button>
+                            </h2>
+                            <div id="mf" class="accordion-collapse collapse" data-bs-parent="#algorithmsAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>How it works:</strong> Decomposes the user-movie rating matrix to discover latent factors.</p>
+                                    <ul>
+                                        <li>Learns hidden features that explain user preferences</li>
+                                        <li>Predicts ratings for unseen movies</li>
+                                        <li>Uses Stochastic Gradient Descent (SGD) optimization</li>
+                                    </ul>
+                                    <p class="text-muted mb-0"><small>Similar to techniques used by Netflix and Spotify.</small></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cb">
+                                    <i class="fas fa-tags me-2"></i>Content-Based Filtering
+                                </button>
+                            </h2>
+                            <div id="cb" class="accordion-collapse collapse" data-bs-parent="#algorithmsAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>How it works:</strong> Analyzes movie attributes (genres, tags) to find similar content.</p>
+                                    <ul>
+                                        <li>Uses TF-IDF vectorization for feature extraction</li>
+                                        <li>Computes cosine similarity between movies</li>
+                                        <li>No cold-start problem for new movies</li>
+                                    </ul>
+                                    <p class="text-muted mb-0"><small>Great for finding movies with similar themes and genres.</small></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#hybrid">
+                                    <i class="fas fa-magic me-2"></i>Hybrid Approach
+                                </button>
+                            </h2>
+                            <div id="hybrid" class="accordion-collapse collapse" data-bs-parent="#algorithmsAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>How it works:</strong> Combines multiple algorithms for better recommendations.</p>
+                                    <ul>
+                                        <li><strong>Weighted:</strong> Blends CF and CB scores</li>
+                                        <li><strong>Switching:</strong> Uses the best method based on data availability</li>
+                                        <li><strong>Cascade:</strong> Refines CF results using content similarity</li>
+                                    </ul>
+                                    <p class="text-muted mb-0"><small>The hybrid approach typically outperforms individual methods.</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h3 class="mb-4"><i class="fas fa-code me-2 text-info"></i>Tech Stack</h3>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="card text-center p-3 h-100">
+                                <i class="fab fa-python fa-2x text-primary mb-2"></i>
+                                <p class="mb-0"><strong>Python</strong></p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card text-center p-3 h-100">
+                                <i class="fas fa-flask fa-2x text-secondary mb-2"></i>
+                                <p class="mb-0"><strong>Flask</strong></p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card text-center p-3 h-100">
+                                <i class="fas fa-brain fa-2x text-success mb-2"></i>
+                                <p class="mb-0"><strong>Scikit-learn</strong></p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card text-center p-3 h-100">
+                                <i class="fas fa-database fa-2x text-warning mb-2"></i>
+                                <p class="mb-0"><strong>Pandas</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3><i class="fas fa-chart-line me-2 text-warning"></i>Evaluation Metrics</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>RMSE (Root Mean Square Error)</li>
+                                <li><i class="fas fa-check text-success me-2"></i>MAE (Mean Absolute Error)</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Precision@K</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Recall@K</li>
+                                <li><i class="fas fa-check text-success me-2"></i>NDCG (Normalized DCG)</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Hit Rate</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3><i class="fas fa-database me-2 text-secondary"></i>Dataset</h3>
+                    <p>This project uses the <strong>Bollywood Movie Dataset</strong> from Kaggle, containing detailed information about Hindi films.</p>
+                    <ul>
+                        <li>Contains movie details including actors, directors, and genres</li>
+                        <li>Includes success metrics (hit/flop ratings) for movies</li>
+                        <li>Features movies from 2001 to present</li>
+                        <li>Perfect for Bollywood movie enthusiasts</li>
+                    </ul>
+                    <a href="https://www.kaggle.com/datasets/mitesh58/bollywood-movie-dataset" target="_blank" class="btn btn-outline-secondary">
+                        <i class="fas fa-external-link-alt me-2"></i>View Dataset on Kaggle
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Get Recommendations{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="section-title mb-2">
+                <i class="fas fa-magic"></i>
+                <span>Get Personalized Recommendations</span>
+            </h2>
+            <p class="text-muted">Select a user and our AI will analyze their preferences to suggest movies</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 100px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-sliders-h me-2"></i>Settings</h5>
+                </div>
+                <div class="card-body">
+                    <form id="recommendForm">
+                        <div class="mb-3">
+                            <label for="userId" class="form-label">Select User ID</label>
+                            <select class="form-select" id="userId" required>
+                                {% for user_id in user_ids[:100] %}
+                                <option value="{{ user_id }}">User {{ user_id }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Choose a user to see their personalized recommendations</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="numRecs" class="form-label">Number of Recommendations</label>
+                            <input type="range" class="form-range" id="numRecs" min="5" max="20" value="10">
+                            <span id="numRecsValue" class="badge bg-primary">10</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Recommendation Strategy</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="strategy" id="weighted" value="weighted" checked>
+                                <label class="form-check-label" for="weighted">
+                                    <strong>Weighted Hybrid</strong>
+                                    <small class="text-muted d-block">Combines collaborative and content-based scores</small>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="strategy" id="switching" value="switching">
+                                <label class="form-check-label" for="switching">
+                                    <strong>Switching</strong>
+                                    <small class="text-muted d-block">Chooses best method based on user data</small>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="strategy" id="cascade" value="cascade">
+                                <label class="form-check-label" for="cascade">
+                                    <strong>Cascade</strong>
+                                    <small class="text-muted d-block">Uses CF first, then refines with content</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100" id="getRecsBtn">
+                            <i class="fas fa-magic me-2"></i>Generate Recommendations
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div id="loadingIndicator" class="text-center py-5 d-none">
+                <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Generating personalized recommendations...</p>
+            </div>
+            
+            <div id="resultsContainer">
+                <div class="text-center py-5">
+                    <i class="fas fa-film fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted">Select a user and click "Get Recommendations"</h4>
+                    <p class="text-muted">Our AI will analyze preferences and suggest movies</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('numRecs').addEventListener('input', function() {
+    document.getElementById('numRecsValue').textContent = this.value;
+});
+
+document.getElementById('recommendForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const userId = document.getElementById('userId').value;
+    const numRecs = document.getElementById('numRecs').value;
+    const strategy = document.querySelector('input[name="strategy"]:checked').value;
+    
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const getRecsBtn = document.getElementById('getRecsBtn');
+    
+    // Show loading
+    loadingIndicator.classList.remove('d-none');
+    resultsContainer.innerHTML = '';
+    getRecsBtn.disabled = true;
+    getRecsBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Loading...';
+    
+    try {
+        const response = await fetch('/api/recommend', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                user_id: parseInt(userId),
+                n_recommendations: parseInt(numRecs),
+                strategy: strategy
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            let html = `
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4><i class="fas fa-star text-warning me-2"></i>Recommendations for User ${userId}</h4>
+                    <span class="badge bg-primary">${data.recommendations.length} movies</span>
+                </div>
+            `;
+            
+            data.recommendations.forEach((movie, index) => {
+                const sourceColor = movie.source === 'hybrid' ? 'primary' : 
+                                   movie.source === 'collaborative' ? 'success' : 'info';
+                const posterHtml = movie.poster_url 
+                    ? `<img src="${movie.poster_url}" alt="${movie.title}" style="width: 60px; height: 90px; object-fit: cover; border-radius: 4px;">`
+                    : `<div style="width: 60px; height: 90px; background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%); border-radius: 4px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-film fa-2x text-muted"></i></div>`;
+                html += `
+                    <div class="card mb-3 movie-result-card">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-auto">
+                                    <div class="rank-badge">${index + 1}</div>
+                                </div>
+                                <div class="col-auto">
+                                    ${posterHtml}
+                                </div>
+                                <div class="col">
+                                    <h5 class="mb-1">
+                                        <a href="/movie/${movie.id}" class="text-decoration-none">${movie.title}</a>
+                                    </h5>
+                                    <div class="mb-2">
+                                        ${movie.genres.split(', ').map(g => `<span class="badge bg-secondary me-1">${g}</span>`).join('')}
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-star me-1"></i>${movie.avg_rating}
+                                        </span>
+                                        <small class="text-muted">${movie.num_ratings} ratings</small>
+                                        <span class="badge bg-${sourceColor}">${movie.source}</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-end">
+                                    <div class="score-badge">
+                                        <small class="text-muted">Score</small>
+                                        <div class="h4 mb-0 text-primary">${(movie.score * 100).toFixed(0)}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsContainer.innerHTML = html;
+        } else {
+            resultsContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>Error: ${data.error}
+                </div>
+            `;
+        }
+    } catch (error) {
+        resultsContainer.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>Error: ${error.message}
+            </div>
+        `;
+    } finally {
+        loadingIndicator.classList.add('d-none');
+        getRecsBtn.disabled = false;
+        getRecsBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Get Recommendations';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Movies{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h2 class="section-title mb-2">
+                <i class="fas fa-compass"></i>
+                <span>Browse Movies</span>
+            </h2>
+            <p class="text-muted mb-0">Explore our collection of {{ movies|length }} Bollywood movies</p>
+        </div>
+        <div class="col-md-6 mt-3 mt-md-0">
+            <div class="d-flex gap-2 justify-content-md-end flex-wrap">
+                <div class="input-group" style="max-width: 250px;">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" id="filterInput" placeholder="Filter movies...">
+                </div>
+                <select class="form-select" id="genreFilter" style="max-width: 160px;">
+                    <option value="">All Genres</option>
+                    {% for genre in genres %}
+                    <option value="{{ genre }}">{{ genre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col">
+            <div class="btn-group" role="group" aria-label="Sort options">
+                <input type="radio" class="btn-check" name="sortOption" id="sortRating" value="rating" checked>
+                <label class="btn btn-outline-primary" for="sortRating">
+                    <i class="fas fa-star me-1"></i>Rating
+                </label>
+                
+                <input type="radio" class="btn-check" name="sortOption" id="sortPopular" value="popular">
+                <label class="btn btn-outline-primary" for="sortPopular">
+                    <i class="fas fa-fire me-1"></i>Popular
+                </label>
+                
+                <input type="radio" class="btn-check" name="sortOption" id="sortTitle" value="title">
+                <label class="btn btn-outline-primary" for="sortTitle">
+                    <i class="fas fa-sort-alpha-down me-1"></i>Title
+                </label>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4" id="moviesGrid">
+        {% for movie in movies %}
+        <div class="col-md-6 col-lg-4 col-xl-3 movie-item" 
+             data-title="{{ movie.title.lower() }}" 
+             data-genres="{{ movie.genres.lower() }}"
+             data-rating="{{ movie.avg_rating }}"
+             data-num-ratings="{{ movie.num_ratings }}">
+            <div class="card h-100 movie-card">
+                <div class="movie-poster">
+                    <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="poster-image" loading="lazy">
+                    <div class="movie-overlay">
+                        <a href="/movie/{{ movie.id }}" class="btn btn-primary">
+                            <i class="fas fa-play me-2"></i>View
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title mb-2" title="{{ movie.title }}">
+                        <a href="/movie/{{ movie.id }}" class="text-decoration-none" style="color: inherit;">{{ movie.title }}</a>
+                    </h6>
+                    <div class="mb-2">
+                        {% for genre in movie.genres.split('|')[:2] %}
+                        <span class="badge bg-secondary me-1" style="font-size: 0.7rem;">{{ genre }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="movie-meta">
+                        <span class="badge bg-warning">
+                            <i class="fas fa-star me-1"></i>{{ "%.1f"|format(movie.avg_rating) }}
+                        </span>
+                        <small class="text-muted">{{ movie.num_ratings }} ratings</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div id="noResults" class="text-center py-5 d-none">
+        <i class="fas fa-search fa-4x text-muted mb-4"></i>
+        <h4 class="text-muted">No movies match your criteria</h4>
+        <p class="text-muted">Try adjusting your filters</p>
+    </div>
+    
+    <div class="text-center mt-4" id="pagination">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center" id="paginationList">
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const filterInput = document.getElementById('filterInput');
+const genreFilter = document.getElementById('genreFilter');
+const moviesGrid = document.getElementById('moviesGrid');
+const movieItems = document.querySelectorAll('.movie-item');
+const noResults = document.getElementById('noResults');
+
+function filterMovies() {
+    const searchTerm = filterInput.value.toLowerCase();
+    const selectedGenre = genreFilter.value.toLowerCase();
+    let visibleCount = 0;
+    
+    movieItems.forEach(item => {
+        const title = item.dataset.title;
+        const genres = item.dataset.genres;
+        
+        const matchesSearch = !searchTerm || title.includes(searchTerm);
+        const matchesGenre = !selectedGenre || genres.includes(selectedGenre);
+        
+        if (matchesSearch && matchesGenre) {
+            item.style.display = '';
+            visibleCount++;
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    noResults.classList.toggle('d-none', visibleCount > 0);
+}
+
+function sortMovies(criterion) {
+    const items = Array.from(movieItems);
+    
+    items.sort((a, b) => {
+        switch(criterion) {
+            case 'rating':
+                return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+            case 'popular':
+                return parseInt(b.dataset.numRatings) - parseInt(a.dataset.numRatings);
+            case 'title':
+                return a.dataset.title.localeCompare(b.dataset.title);
+            default:
+                return 0;
+        }
+    });
+    
+    items.forEach(item => moviesGrid.appendChild(item));
+}
+
+filterInput.addEventListener('input', filterMovies);
+genreFilter.addEventListener('change', filterMovies);
+
+document.querySelectorAll('input[name="sortOption"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        sortMovies(this.value);
+    });
+});
+
+// Initial sort by rating
+sortMovies('rating');
+</script>
+{% endblock %}

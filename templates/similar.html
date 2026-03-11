@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Find Similar Movies{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="section-title mb-2">
+                <i class="fas fa-layer-group"></i>
+                <span>Find Similar Movies</span>
+            </h2>
+            <p class="text-muted">Search for a movie and discover related titles based on content similarity</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 100px;">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search Movie</h5>
+                </div>
+                <div class="card-body">
+                    <form id="similarForm">
+                        <div class="mb-3 position-relative">
+                            <label for="movieSearch" class="form-label">Movie Title</label>
+                            <input type="text" class="form-control" id="movieSearch" 
+                                   placeholder="Type to search..." autocomplete="off">
+                            <div id="searchResults" class="search-dropdown d-none"></div>
+                        </div>
+                        
+                        <div class="mb-3" id="selectedMovieContainer" style="display: none;">
+                            <label class="form-label">Selected Movie</label>
+                            <div class="alert alert-success" id="selectedMovie">
+                                <strong id="selectedMovieTitle"></strong>
+                                <br><small id="selectedMovieGenres" class="text-muted"></small>
+                            </div>
+                            <input type="hidden" id="selectedMovieId">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="numSimilar" class="form-label">Number of Similar Movies</label>
+                            <input type="range" class="form-range" id="numSimilar" min="5" max="15" value="10">
+                            <span id="numSimilarValue" class="badge bg-success">10</span>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100" id="findSimilarBtn" disabled>
+                            <i class="fas fa-search me-2"></i>Find Similar Movies
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div id="loadingIndicator" class="text-center py-5 d-none">
+                <div class="spinner-border text-success" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Finding similar movies...</p>
+            </div>
+            
+            <div id="resultsContainer">
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted">Search for a movie to find similar ones</h4>
+                    <p class="text-muted">Our content-based algorithm will find movies with similar features</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let searchTimeout;
+const movieSearch = document.getElementById('movieSearch');
+const searchResults = document.getElementById('searchResults');
+
+document.getElementById('numSimilar').addEventListener('input', function() {
+    document.getElementById('numSimilarValue').textContent = this.value;
+});
+
+movieSearch.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const query = this.value.trim();
+    
+    if (query.length < 2) {
+        searchResults.classList.add('d-none');
+        return;
+    }
+    
+    searchTimeout = setTimeout(async () => {
+        try {
+            const response = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=8`);
+            const data = await response.json();
+            
+            if (data.results.length > 0) {
+                searchResults.innerHTML = data.results.map(movie => `
+                    <div class="search-item" data-id="${movie.id}" data-title="${movie.title}" data-genres="${movie.genres}">
+                        <div class="fw-bold">${movie.title}</div>
+                        <small class="text-muted">${movie.genres}</small>
+                    </div>
+                `).join('');
+                searchResults.classList.remove('d-none');
+                
+                // Add click handlers
+                document.querySelectorAll('.search-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        selectMovie(this.dataset.id, this.dataset.title, this.dataset.genres);
+                    });
+                });
+            } else {
+                searchResults.innerHTML = '<div class="search-item text-muted">No movies found</div>';
+                searchResults.classList.remove('d-none');
+            }
+        } catch (error) {
+            console.error('Search error:', error);
+        }
+    }, 300);
+});
+
+function selectMovie(id, title, genres) {
+    document.getElementById('selectedMovieId').value = id;
+    document.getElementById('selectedMovieTitle').textContent = title;
+    document.getElementById('selectedMovieGenres').textContent = genres;
+    document.getElementById('selectedMovieContainer').style.display = 'block';
+    document.getElementById('findSimilarBtn').disabled = false;
+    movieSearch.value = '';
+    searchResults.classList.add('d-none');
+}
+
+// Hide search results when clicking outside
+document.addEventListener('click', function(e) {
+    if (!movieSearch.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.classList.add('d-none');
+    }
+});
+
+document.getElementById('similarForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const movieId = document.getElementById('selectedMovieId').value;
+    const numSimilar = document.getElementById('numSimilar').value;
+    
+    if (!movieId) return;
+    
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const findSimilarBtn = document.getElementById('findSimilarBtn');
+    
+    loadingIndicator.classList.remove('d-none');
+    resultsContainer.innerHTML = '';
+    findSimilarBtn.disabled = true;
+    findSimilarBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Loading...';
+    
+    try {
+        const response = await fetch('/api/similar', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                movie_id: parseInt(movieId),
+                n_similar: parseInt(numSimilar)
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            let html = `
+                <div class="card mb-4 border-success">
+                    <div class="card-body">
+                        <h5 class="text-success mb-0">
+                            <i class="fas fa-film me-2"></i>Movies similar to: ${data.source.title}
+                        </h5>
+                        <small class="text-muted">${data.source.genres}</small>
+                    </div>
+                </div>
+            `;
+            
+            data.similar_movies.forEach((movie, index) => {
+                const similarityPercent = (movie.similarity * 100).toFixed(0);
+                const posterHtml = movie.poster_url 
+                    ? `<img src="${movie.poster_url}" alt="${movie.title}" style="width: 60px; height: 90px; object-fit: cover; border-radius: 4px;">`
+                    : `<div style="width: 60px; height: 90px; background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%); border-radius: 4px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-film fa-2x text-muted"></i></div>`;
+                html += `
+                    <div class="card mb-3 movie-result-card">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-auto">
+                                    <div class="rank-badge bg-success">${index + 1}</div>
+                                </div>
+                                <div class="col-auto">
+                                    ${posterHtml}
+                                </div>
+                                <div class="col">
+                                    <h5 class="mb-1">
+                                        <a href="/movie/${movie.id}" class="text-decoration-none">${movie.title}</a>
+                                    </h5>
+                                    <div class="mb-2">
+                                        ${movie.genres.split(', ').map(g => `<span class="badge bg-secondary me-1">${g}</span>`).join('')}
+                                    </div>
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-star me-1"></i>${movie.avg_rating}
+                                    </span>
+                                </div>
+                                <div class="col-auto text-end">
+                                    <div class="score-badge">
+                                        <small class="text-muted">Similarity</small>
+                                        <div class="h4 mb-0 text-success">${similarityPercent}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="progress mt-3" style="height: 6px;">
+                                <div class="progress-bar bg-success" style="width: ${similarityPercent}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsContainer.innerHTML = html;
+        } else {
+            resultsContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>Error: ${data.error}
+                </div>
+            `;
+        }
+    } catch (error) {
+        resultsContainer.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>Error: ${error.message}
+            </div>
+        `;
+    } finally {
+        loadingIndicator.classList.add('d-none');
+        findSimilarBtn.disabled = false;
+        findSimilarBtn.innerHTML = '<i class="fas fa-search me-2"></i>Find Similar Movies';
+    }
+});
+</script>
+{% endblock %}

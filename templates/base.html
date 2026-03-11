@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BollywoodRec - AI-powered Bollywood movie recommendation system using machine learning">
+    <meta name="theme-color" content="#E50914">
+    <title>{% block title %}BollywoodRec{% endblock %} | Bollywood Movie Recommendations</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-film"></i>
+                <span>BollywoodRec</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/recommendations' %}active{% endif %}" href="/recommendations">
+                            <i class="fas fa-magic me-1"></i>Recommendations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/similar' %}active{% endif %}" href="/similar">
+                            <i class="fas fa-layer-group me-1"></i>Similar Movies
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/browse' %}active{% endif %}" href="/browse">
+                            <i class="fas fa-compass me-1"></i>Browse
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/about' %}active{% endif %}" href="/about">
+                            <i class="fas fa-info-circle me-1"></i>About
+                        </a>
+                    </li>
+                </ul>
+                <form class="d-flex" action="/browse" method="get">
+                    <input class="form-control" type="search" name="q" placeholder="Search Bollywood movies..." id="searchInput" autocomplete="off">
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <h5><i class="fas fa-film me-2 text-primary"></i>BollywoodRec</h5>
+                    <p class="text-muted mt-3">
+                        AI-powered movie recommendation system that helps you discover your next favorite Bollywood film using advanced machine learning algorithms.
+                    </p>
+                    <div class="d-flex gap-3 mt-4">
+                        <a href="#" class="text-muted"><i class="fab fa-github fa-lg"></i></a>
+                        <a href="#" class="text-muted"><i class="fab fa-linkedin fa-lg"></i></a>
+                        <a href="#" class="text-muted"><i class="fab fa-twitter fa-lg"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="/" class="text-muted">Home</a></li>
+                        <li class="mb-2"><a href="/recommendations" class="text-muted">Get Recommendations</a></li>
+                        <li class="mb-2"><a href="/similar" class="text-muted">Similar Movies</a></li>
+                        <li class="mb-2"><a href="/browse" class="text-muted">Browse All</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="mb-3">Technologies Used</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2"><i class="fab fa-python me-2"></i>Python & Flask</li>
+                        <li class="mb-2"><i class="fas fa-brain me-2"></i>Machine Learning</li>
+                        <li class="mb-2"><i class="fas fa-users me-2"></i>Collaborative Filtering</li>
+                        <li class="mb-2"><i class="fas fa-tags me-2"></i>Content-Based Filtering</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="mb-3">ML Algorithms</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2"><i class="fas fa-network-wired me-2"></i>Matrix Factorization (SVD)</li>
+                        <li class="mb-2"><i class="fas fa-file-alt me-2"></i>TF-IDF Vectorization</li>
+                        <li class="mb-2"><i class="fas fa-project-diagram me-2"></i>Hybrid Recommender</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <small class="text-muted">&copy; 2024 BollywoodRec. Made with <i class="fas fa-heart text-danger"></i> for Bollywood fans</small>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                    <small class="text-muted">Powered by Machine Learning</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

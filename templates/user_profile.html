@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}User {{ profile.user_id }} Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active">User {{ profile.user_id }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-5x text-primary"></i>
+                    </div>
+                    <h3>User {{ profile.user_id }}</h3>
+                    <p class="text-muted">Movie Enthusiast</p>
+                    
+                    <hr>
+                    
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 border rounded">
+                                <h4 class="mb-0 text-primary">{{ profile.num_ratings }}</h4>
+                                <small class="text-muted">Movies Rated</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 border rounded">
+                                <h4 class="mb-0 text-warning">{{ "%.1f"|format(profile.avg_rating) }}</h4>
+                                <small class="text-muted">Avg Rating</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Favorite Genres</h5>
+                </div>
+                <div class="card-body">
+                    {% if profile.favorite_genres %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for genre in profile.favorite_genres %}
+                        <span class="badge bg-secondary">{{ genre }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No genre data available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Ratings</h5>
+                    <span class="badge bg-light text-primary">Last {{ recent_ratings|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if recent_ratings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Movie</th>
+                                    <th class="text-center">Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rating in recent_ratings %}
+                                <tr>
+                                    <td>
+                                        <a href="/movie/{{ rating.movie_id }}" class="text-decoration-none">
+                                            {{ rating.title }}
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-star me-1"></i>{{ rating.rating }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">No ratings found for this user.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-magic me-2"></i>Get Personalized Recommendations</h5>
+                </div>
+                <div class="card-body text-center">
+                    <p class="mb-3">Based on your rating history, we can recommend movies tailored to your taste!</p>
+                    <a href="/recommendations?user={{ profile.user_id }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-film me-2"></i>Get Recommendations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

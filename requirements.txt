@@ -1,0 +1,35 @@
+# Movie Recommendation System Dependencies
+# Core ML Libraries
+numpy>=1.21.0
+pandas>=1.3.0
+scikit-learn>=1.0.0
+scipy>=1.7.0
+
+# Deep Learning (optional)
+# tensorflow>=2.8.0
+# torch>=1.10.0
+
+# Data Visualization
+matplotlib>=3.4.0
+seaborn>=0.11.0
+plotly>=5.3.0
+
+# Web Framework
+flask>=2.0.0
+streamlit>=1.10.0
+
+# Utilities
+python-dotenv>=0.19.0
+tqdm>=4.62.0
+joblib>=1.1.0
+
+# Jupyter
+jupyter>=1.0.0
+notebook>=6.4.0
+
+# API and Data Fetching
+requests>=2.28.0
+requests>=2.26.0
+
+# Surprise library for collaborative filtering
+scikit-surprise>=1.1.1
